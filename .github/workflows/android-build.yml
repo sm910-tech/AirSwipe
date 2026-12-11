@@ -1,0 +1,95 @@
+name: Android build
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["android/**", "desktop/scripts/fetch_model.py", ".github/workflows/android-build.yml"]
+  pull_request:
+    paths: ["android/**", "desktop/scripts/fetch_model.py", ".github/workflows/android-build.yml"]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Also build a signed release APK (needs the keystore secrets)"
+        type: boolean
+        default: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download hand model (Google MediaPipe hand_landmarker.task)
+        run: python3 ../desktop/scripts/fetch_model.py app/src/main/assets/hand_landmarker.task
+
+      - name: Unit tests (gesture engine)
+        run: gradle :app:testDebugUnitTest --stacktrace
+
+      - name: Build debug APK (fixed test signing key, versionCode = run number)
+        env:
+          AIRSWIPE_VERSION_CODE: ${{ github.run_number }}
+        run: gradle :app:assembleDebug --stacktrace
+
+      - name: Verify APK exists, is non-empty, contains the model
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -n1)
+          test -s "$APK"
+          unzip -l "$APK" | grep -q "assets/hand_landmarker.task"
+          cp "$APK" AirSwipe-Android-debug.apk
+          ls -l AirSwipe-Android-debug.apk
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          echo "--- signature (the SHA-256 must be identical on every build, or updates will not install)"
+          "$BT/apksigner" verify --verbose --print-certs AirSwipe-Android-debug.apk | grep -E "Verified|Number of signers|SHA-256|v2|v3"
+          echo "--- manifest facts"
+          "$BT/aapt2" dump badging AirSwipe-Android-debug.apk | grep -E "^package|sdkVersion|targetSdkVersion|native-code|uses-permission"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirSwipe-Android-debug
+          path: android/AirSwipe-Android-debug.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-test-results
+          path: android/app/build/reports/tests/
+
+      - name: Build signed release APK (optional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
+        env:
+          AIRSWIPE_VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          AIRSWIPE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          AIRSWIPE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          AIRSWIPE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "ANDROID_KEYSTORE_BASE64 secret is not set"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/airswipe.jks"
+          export AIRSWIPE_KEYSTORE_FILE="$RUNNER_TEMP/airswipe.jks"
+          gradle :app:assembleRelease --stacktrace
+          cp app/build/outputs/apk/release/*.apk AirSwipe-Android-release.apk
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
+        with:
+          name: AirSwipe-Android-release
+          path: android/AirSwipe-Android-release.apk
