@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AirSwipe</string>
+    <string name="a11y_label">AirSwipe scrolling</string>
+    <string name="a11y_description">Lets AirSwipe perform a vertical swipe on the screen when it recognises your hand gesture. It does not read the content of any app.</string>
+    <string name="channel_name">AirSwipe session</string>
+    <string name="notif_title">AirSwipe is active</string>
+    <string name="notif_text">Camera is on and processed on this phone only.</string>
+    <string name="notif_stop">Stop</string>
+</resources>

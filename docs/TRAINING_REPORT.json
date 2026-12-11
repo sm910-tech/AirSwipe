@@ -1,0 +1,106 @@
+{
+  "train_samples": 237291,
+  "val_frame_accuracy": 0.9514209621413883,
+  "sets": {
+    "test": {
+      "rules": {
+        "true_swipes": 400,
+        "recall": 0.715,
+        "tp": 286,
+        "missed": 113,
+        "wrong_direction": 1,
+        "false_positives": 4,
+        "fp_per_minute": 0.1017,
+        "minutes": 39.3334,
+        "latency_median_s": 0.2326,
+        "latency_p90_s": 0.3498
+      },
+      "learned@sens0.2": {
+        "true_swipes": 400,
+        "recall": 0.89,
+        "tp": 356,
+        "missed": 44,
+        "wrong_direction": 0,
+        "false_positives": 3,
+        "fp_per_minute": 0.0763,
+        "minutes": 39.3334,
+        "latency_median_s": 0.2305,
+        "latency_p90_s": 0.321
+      },
+      "learned@sens0.5": {
+        "true_swipes": 400,
+        "recall": 0.92,
+        "tp": 368,
+        "missed": 32,
+        "wrong_direction": 0,
+        "false_positives": 4,
+        "fp_per_minute": 0.1017,
+        "minutes": 39.3334,
+        "latency_median_s": 0.2257,
+        "latency_p90_s": 0.306
+      },
+      "learned@sens0.8": {
+        "true_swipes": 400,
+        "recall": 0.9425,
+        "tp": 377,
+        "missed": 23,
+        "wrong_direction": 0,
+        "false_positives": 5,
+        "fp_per_minute": 0.1271,
+        "minutes": 39.3334,
+        "latency_median_s": 0.2196,
+        "latency_p90_s": 0.31
+      }
+    },
+    "shift": {
+      "rules": {
+        "true_swipes": 417,
+        "recall": 0.5132,
+        "tp": 214,
+        "missed": 198,
+        "wrong_direction": 5,
+        "false_positives": 10,
+        "fp_per_minute": 0.2575,
+        "minutes": 38.8377,
+        "latency_median_s": 0.2635,
+        "latency_p90_s": 0.3954
+      },
+      "learned@sens0.2": {
+        "true_swipes": 417,
+        "recall": 0.6619,
+        "tp": 276,
+        "missed": 139,
+        "wrong_direction": 2,
+        "false_positives": 9,
+        "fp_per_minute": 0.2317,
+        "minutes": 38.8377,
+        "latency_median_s": 0.2641,
+        "latency_p90_s": 0.3734
+      },
+      "learned@sens0.5": {
+        "true_swipes": 417,
+        "recall": 0.7938,
+        "tp": 331,
+        "missed": 83,
+        "wrong_direction": 3,
+        "false_positives": 8,
+        "fp_per_minute": 0.206,
+        "minutes": 38.8377,
+        "latency_median_s": 0.2671,
+        "latency_p90_s": 0.4012
+      },
+      "learned@sens0.8": {
+        "true_swipes": 417,
+        "recall": 0.8609,
+        "tp": 359,
+        "missed": 54,
+        "wrong_direction": 4,
+        "false_positives": 12,
+        "fp_per_minute": 0.309,
+        "minutes": 38.8377,
+        "latency_median_s": 0.2656,
+        "latency_p90_s": 0.4128
+      }
+    }
+  }
+}

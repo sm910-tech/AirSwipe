@@ -1,0 +1,7 @@
+# Runtime dependencies for AirSwipe (Windows x64, Python 3.11).
+# Versions verified to have win_amd64 / cp311 wheels on PyPI. mediapipe also pulls in
+# matplotlib, absl-py, flatbuffers and sounddevice, and imports matplotlib at start-up.
+numpy==2.4.6
+opencv-contrib-python==4.13.0.92   # the same distribution mediapipe depends on
+mediapipe==0.10.35
+PySide6==6.12.1

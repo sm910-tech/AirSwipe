@@ -1,0 +1,12 @@
+<resources>
+    <color name="bg">#0A0E13</color>
+    <color name="panel">#111821</color>
+    <color name="border">#1F2B38</color>
+    <color name="text">#E6EDF3</color>
+    <color name="muted">#A9B8CA</color>
+    <color name="cyan">#22D3EE</color>
+    <color name="green">#34D399</color>
+    <color name="amber">#FBBF24</color>
+    <color name="red">#F87171</color>
+    <color name="ic_launcher_background">#22D3EE</color>
+</resources>
